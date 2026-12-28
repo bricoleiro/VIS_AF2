@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AF2 VIS - a forma visual do resultado na literatura de avaliação da adoção de IA</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<style>
+  :root { --sup:#ffffff; --plano:#f9f9f9; --tinta:#191919; --tinta2:#666666; --grade:#e6e6e6; --s1:#257de0; --s2:#f47230; --neutro:#b4b4b4; }
+  body { margin:0; background:var(--plano); color:var(--tinta); font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:22px 18px 40px; }
+  .cartao { background:var(--sup); border:1px solid #e3e3e3; border-radius:10px; padding:22px 24px 18px; }
+  .sobre { font-size:.72rem; letter-spacing:.06em; text-transform:uppercase; color:var(--tinta2); margin:0 0 6px; }
+  h1 { font-size:1.42rem; line-height:1.25; margin:0 0 6px; font-weight:700; }
+  .sub { color:var(--tinta2); margin:0 0 14px; font-size:.93rem; }
+  .tiles { display:flex; gap:10px; flex-wrap:wrap; margin:0 0 6px; }
+  .tile { flex:1 1 150px; border:1px solid #e3e3e3; border-radius:8px; padding:9px 12px; }
+  .tile b { font-size:1.5rem; font-weight:700; display:block; line-height:1.1; }
+  .tile span { font-size:.82rem; color:var(--tinta2); }
+  h2 { font-size:1rem; margin:20px 0 2px; }
+  h2 small { font-weight:400; color:var(--tinta2); font-size:.85rem; }
+  .leg { display:flex; gap:16px; flex-wrap:wrap; font-size:.84rem; color:var(--tinta2); margin:4px 0 2px; align-items:center; }
+  .leg i { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+  .leg i.linha { width:18px; height:0; border-top:2.5px solid; border-radius:0; vertical-align:4px; }
+  svg { display:block; width:100%; height:auto; overflow:visible; }
+  svg text { font-family:inherit; fill:var(--tinta2); font-size:12px; }
+  svg text.forte { fill:var(--tinta); font-weight:600; }
+  .ponto { cursor:pointer; }
+  .ponto:focus { outline:none; }
+  .ponto:focus-visible circle, .ponto.ativo circle { stroke:var(--tinta); stroke-width:2.5px; }
+  #dica { position:fixed; pointer-events:none; background:#191919; color:#fff; font-size:.82rem; line-height:1.35; padding:8px 10px; border-radius:6px; max-width:330px; opacity:0; transition:opacity .08s; z-index:5; }
+  #dica b { display:block; margin-bottom:2px; }
+  #dica span { color:#cfcfcf; }
+  .nota { font-size:.8rem; color:var(--tinta2); margin:10px 0 0; }
+  .nota b { color:var(--tinta); }
+  button { font:inherit; font-size:.84rem; padding:5px 11px; border:1px solid #bbb; border-radius:6px; background:#fff; color:var(--tinta); cursor:pointer; margin-left:auto; }
+  table { border-collapse:collapse; width:100%; font-size:.82rem; margin-top:10px; }
+  th,td { text-align:left; padding:4px 7px; border-bottom:1px solid #e6e6e6; vertical-align:top; }
+  td.n { text-align:right; font-variant-numeric:tabular-nums; }
+  #tabelas[hidden] { display:none; }
+  a { color:#1757ac; }
+</style>
+</head>
+<body>
+<main>
+<div class="cartao">
+  <p class="sobre">OpenAlex · 2011 a 2025 · avaliação da adoção de IA nas organizações</p>
+  <h1>A forma visual do resultado é mencionada em 2,5% dos trabalhos, tanto como nos modelos de maturidade em geral, e nos instrumentos de avaliação de IA nunca é o contributo</h1>
+  <p class="sub">Trabalhos com "artificial intelligence" e um termo de instrumento de avaliação (maturidade, prontidão ou agilidade organizacional) no título ou no resumo.</p>
+
+  <div class="tiles">
+    <div class="tile"><b>1 530</b><span>trabalhos no corpus</span></div>
+    <div class="tile"><b>38</b><span>mencionam um termo visual (2,5%)</span></div>
+    <div class="tile"><b>15</b><span>usam ou propõem uma visualização (18 são menção ou ruído, 5 sem resumo)</span></div>
+    <div class="tile"><b>0</b><span>instrumentos de IA numa organização com a forma visual como contributo</span></div>
+  </div>
+
+  <h2>A. Quanto <small>- percentagem anual de trabalhos com um termo visual, na mesma escala</small></h2>
+  <div class="leg">
+    <span><i class="linha" style="border-color:var(--s1)"></i>IA e instrumento de avaliação (corpus)</span>
+    <span><i class="linha" style="border-color:var(--s2)"></i>Modelos de maturidade em geral (referência)</span>
+    <span><i style="background:#fff;border:2px solid var(--s1);box-sizing:border-box"></i>ano com menos de 100 trabalhos no corpus</span>
+    <button id="ver" type="button" aria-expanded="false">Ver tabelas</button>
+  </div>
+  <svg id="A" role="img" aria-label="Percentagem anual de trabalhos com termo visual, corpus e referência, 2011 a 2025"></svg>
+
+  <h2>B. Como <small>- os 38 trabalhos com termo visual, um ponto por trabalho, pelo papel da visualização</small></h2>
+  <div class="leg">
+    <span><i style="background:var(--s1)"></i>Instrumento de avaliação de IA numa organização</span>
+    <span><i style="background:var(--s2)"></i>Índice de prontidão de países ou estados</span>
+    <span><i style="background:var(--neutro)"></i>Outro tema</span>
+  </div>
+  <svg id="B" role="img" aria-label="Os 38 trabalhos por ano e por papel da visualização"></svg>
+
+  <div id="tabelas" hidden></div>
+
+  <p class="nota"><b>Fonte:</b> OpenAlex (dados CC0), pedidos de 23 de dezembro de 2026. Termos visuais: visualization, visualisation, dashboard, dashboards, "radar chart", "spider chart", "heat map", heatmap, scorecard.</p>
+  <p class="nota"><b>Limites:</b> mencionar um termo visual não é estudar a visualização. O papel foi classificado por uma só pessoa, a partir do título e do resumo; 5 trabalhos não têm resumo no OpenAlex. O corpus está em parte contido na referência. O OpenAlex reduz as palavras à raiz, o que traz ruído. Em 2013-2018 o corpus tem 12 trabalhos ao todo, por isso a linha começa em 2019.</p>
+</div>
+</main>
+<div id="dica" role="tooltip"></div>
+
+<script>
+const DADOS = {"recs": [{"n": 1, "t": "A Maturity Model for Evaluating the Use of Artificial Intelligence in the Context of Industry 4.0", "a": 2025, "doi": "https://doi.org/10.1007/978-3-031-91328-0_1", "id": "W4410873497", "p": "sem_resumo", "i": "org", "r": "sem resumo no OpenAlex"}, {"n": 2, "t": "Striving for excellence in AI implementation: AI Maturity Model framework and preliminary research results", "a": 2019, "doi": "https://doi.org/10.17270/j.log.2019.354", "id": "W2978504473", "p": "mencao_ruido", "i": "org", "r": "\"visualize\" em sentido corrente"}, {"n": 3, "t": "A REVIEW OF AI-POWERED DATA VISUALIZATION IN ENTERPRISE REPORTING: DASHBOARD DESIGN AND INTERACTIVE ANALYTICS", "a": 2022, "doi": "https://doi.org/10.63125/gabst658", "id": "W4411457139", "p": "contributo", "i": "nao", "r": "revisão sobre dashboards com IA; não há instrumento de avaliação"}, {"n": 4, "t": "Decision Support System for Operational, Financial, Performance and Risk Indicators of Maturity Models over Cloud-Based Software", "a": 2021, "doi": "https://doi.org/10.1109/iceet53442.2021.9659584", "id": "W4206015418", "p": "componente", "i": "nao", "r": "dashboards de BI como destino dos indicadores"}, {"n": 5, "t": "Artificial Intelligence For Startup Risk And Investment Readiness Assessment: A Machine Learning Model From the African Innovation Ecosystem", "a": 2025, "doi": "https://doi.org/10.33140/ctbm.03.02.03", "id": "W4415542984", "p": "mencao_ruido", "i": "nao", "r": "heatmap de correlação, técnica estatística"}, {"n": 6, "t": "Evaluating the NURSAI CARES Maturity Model for Measuring Organizational Readiness in Clinical Risk Visibility AI-Assisted Prioritization Escalation Reliability Documentation Continuity and Patient Safety Verification", "a": 2022, "doi": "https://doi.org/10.32628/ijsrst2291350", "id": "W7204486192", "p": "componente", "i": "org", "r": "gráficos de radar entre as figuras de análise"}, {"n": 7, "t": "AI-Enabled Strategic Planning for Educational Institutions: An Education Technology Readiness Framework for Transformation", "a": 2024, "doi": "https://doi.org/10.54216/ijaiet.030202", "id": "W7164888096", "p": "componente", "i": "nao", "r": "dashboard de semáforos como fonte dos indicadores"}, {"n": 8, "t": "AI AND ORGANIZATIONAL AGILITY: CAN AI OVERCOME LARMAN’S LAWS OF RESISTANCE?", "a": 2025, "doi": "https://doi.org/10.31732/2663-2209-2025-79-370-376", "id": "W4414756506", "p": "mencao_ruido", "i": "nao", "r": "\"visualize\" um modelo conceptual"}, {"n": 9, "t": "Exploring OECD Countries in Terms of Government Artificial Intelligence Readiness with Multidimensional Scaling", "a": 2025, "doi": "https://doi.org/10.17932/iau.fcpe.2015.010/fcpe_v011i2003", "id": "W4416230578", "p": "contributo", "i": "macro", "r": "mapa de países por semelhança (escalonamento multidimensional)"}, {"n": 10, "t": "Artificial intelligence and its performance impacts in the oil and gas industry: Challenges, insights, and evaluation approaches", "a": 2025, "doi": "https://doi.org/10.1016/j.rineng.2025.107636", "id": "W4415071974", "p": "componente", "i": "org", "r": "dashboards recomendados para ligar capacidade a resultados"}, {"n": 11, "t": "A Systematic Literature Survey on the Role of Artificial Intelligence Techniques in Industrial Revolution 4.0 Readiness", "a": 2022, "doi": "https://doi.org/10.47852/bonviewaia2202336", "id": "W4296625068", "p": "mencao_ruido", "i": "nao", "r": "\"Visualization\" na declaração de contributos dos autores"}, {"n": 12, "t": "The Convergence of Artificial Intelligence and 6G Networks: A Transformative Shift in Computing and Communications", "a": 2025, "doi": null, "id": "W7216337881", "p": "mencao_ruido", "i": "nao", "r": "\"balanced scorecard\" na lista de referências"}, {"n": 13, "t": "ACT+M ™: Measuring Leadership Readiness", "a": 2025, "doi": "https://doi.org/10.1002/9781394406753.ch7", "id": "W4416015558", "p": "componente", "i": "org", "r": "heatmap, scorecard e painel como partes do instrumento"}, {"n": 14, "t": "Corporate Digital and AI Maturity: Analysis of Frameworks and Roadmaps", "a": 2025, "doi": "https://doi.org/10.1007/978-3-032-04218-7_22", "id": "W7117976304", "p": "sem_resumo", "i": "org", "r": "sem resumo no OpenAlex"}, {"n": 15, "t": "Analytical Approach to Balancing Agricultural Growth with Environmental Preservation Goals", "a": 2023, "doi": "https://doi.org/10.32628/cseit23906206", "id": "W4416542451", "p": "contributo", "i": "nao", "r": "desenho de dashboards de conformidade"}, {"n": 16, "t": "India State Benchmark of Healthcare AI: A Comparative Cross-Layer Study with G20 And BRICS Reference Pathways", "a": 2024, "doi": "https://doi.org/10.62311/nesx/rrih1d24", "id": "W7116421047", "p": "componente", "i": "macro", "r": "scorecard de oito estados como resultado"}, {"n": 17, "t": "Peculiarities of Auditing Small and Medium-Sized Enterprises in the Context of Digitalization", "a": 2025, "doi": "https://doi.org/10.70315/uloap.ulbec.2025.0201009", "id": "W4410036829", "p": "mencao_ruido", "i": "nao", "r": "dashboards citados de passagem"}, {"n": 18, "t": "Readiness Status of Smart Waste Collection and Processing Technologies for Plastic Waste Recycling", "a": 2025, "doi": "https://doi.org/10.1007/978-981-97-9068-5_25", "id": "W4409372336", "p": "sem_resumo", "i": "nao", "r": "sem resumo no OpenAlex"}, {"n": 19, "t": "Becoming a trusted data analytics adviser instead of a report writer", "a": 2025, "doi": "https://doi.org/10.69554/gapu6449", "id": "W7117464288", "p": "mencao_ruido", "i": "nao", "r": "dashboards como contraponto ao papel de consultor"}, {"n": 20, "t": "A Conceptual Framework for AI Enabled IT General Controls and SOX Audit Automation Processes", "a": 2022, "doi": "https://doi.org/10.32628/gisrrj2256239", "id": "W7139982158", "p": "componente", "i": "nao", "r": "dashboards de monitorização de controlos"}, {"n": 21, "t": "Strengthening Compliance with Data Privacy Regulations in U.S. Healthcare Cybersecurity", "a": 2025, "doi": "https://doi.org/10.9734/ajrcos/2025/v18i1555", "id": "W4406574387", "p": "mencao_ruido", "i": "nao", "r": "\"Health IT Dashboard\" é o nome de uma fonte de dados"}, {"n": 22, "t": "MANAGING CORPORATE POLICY FOR THE USE OF AI AND BUILDING A MATURITY AND VALUE MANAGEMENT MODEL", "a": 2025, "doi": "https://doi.org/10.36871/ek.up.p.r.2025.09.09.005", "id": "W4415700005", "p": "componente", "i": "org", "r": "perfil de maturidade, mapa de conformidade e visualização térmica do risco"}, {"n": 23, "t": "Emerging Trends and Innovation in Cost Management Accounting in the Digital Era", "a": 2025, "doi": "https://doi.org/10.56975/jnrid.v3i7.701522", "id": "W4412380853", "p": "mencao_ruido", "i": "nao", "r": "dashboards numa lista de ferramentas"}, {"n": 24, "t": "AI and Automation in Financial Close Processes: Redefining Efficiency and Control in SAP-Driven Finance Functions", "a": 2025, "doi": "https://doi.org/10.2139/ssrn.5313048", "id": "W4411736100", "p": "sem_resumo", "i": "nao", "r": "sem resumo no OpenAlex"}, {"n": 25, "t": "AI-Driven Smart Grids And Renewables Forecasting: Indian State Readiness vs G20 And BRICS Blueprints", "a": 2024, "doi": "https://doi.org/10.62311/nesx/rrd24", "id": "W7111084254", "p": "componente", "i": "macro", "r": "scorecards ilustrativos por estado"}, {"n": 26, "t": "DIGITALIZATION OF BUSINESS PROCESSES IN PERSONNEL MANAGEMENT FOR THE DEVELOPMENT OF THE ENTERPRISE'S HUMAN RESOURCE POTENTIAL", "a": 2025, "doi": "https://doi.org/10.32782/2786-765x/2025-11-3", "id": "W4416783286", "p": "mencao_ruido", "i": "nao", "r": "\"Balanced Scorecard\" como método de avaliação de RH"}, {"n": 27, "t": "Identification and Prioritization of Factors Influencing AI- and Blockchain-Based Business Innovation in Golgohar Sirjan Iron Ore Company", "a": 2024, "doi": null, "id": "W7217390856", "p": "mencao_ruido", "i": "nao", "r": "dashboards como um dos fatores listados"}, {"n": 28, "t": "Industrial AI And Reskilling: Indian State Manufacturing Belts Compared with G20 And BRICS Leaders", "a": 2024, "doi": "https://doi.org/10.62311/nesx/rr1ivd24", "id": "W7113903864", "p": "componente", "i": "macro", "r": "scorecard de oito estados como resultado"}, {"n": 29, "t": "Building Resilient Enterprise Risk Programs through Integrated Digital Governance Models", "a": 2024, "doi": "https://doi.org/10.32628/ijsrssh242554", "id": "W4413752655", "p": "mencao_ruido", "i": "nao", "r": "dashboards citados de passagem"}, {"n": 30, "t": "AI in Public And Private FinTech: Indian State-Level Adoption vs G20 And BRICS Regulatory Models", "a": 2024, "doi": "https://doi.org/10.62311/nesx/rriii1d24", "id": "W7115018596", "p": "componente", "i": "macro", "r": "scorecard de oito estados como resultado"}, {"n": 31, "t": "Digital Twin of the Organization for Support of Customer Journeys and Business Processes", "a": 2024, "doi": "https://doi.org/10.1007/978-3-031-50974-2_26", "id": "W4390694593", "p": "sem_resumo", "i": "nao", "r": "sem resumo no OpenAlex"}, {"n": 32, "t": "Digital Public Health: Quality, Interoperability and Capability Maturity", "a": 2024, "doi": "https://doi.org/10.1093/acrefore/9780190632366.013.355", "id": "W4391281547", "p": "mencao_ruido", "i": "nao", "r": "ferramentas de visualização citadas de passagem"}, {"n": 33, "t": "Redefining IT Operations Through Value-Centric Architecture: Leveraging IT4IT and ServiceNow CSDM", "a": 2025, "doi": "https://doi.org/10.52783/jisem.v10i59s.12848", "id": "W4414289930", "p": "mencao_ruido", "i": "nao", "r": "capacidades de visualização citadas de passagem"}, {"n": 34, "t": "Tabular Data-centric AI: Challenges, Techniques and Future Perspectives", "a": 2024, "doi": "https://doi.org/10.1145/3627673.3679102", "id": "W4403577468", "p": "mencao_ruido", "i": "nao", "r": "tutorial sobre dados tabulares"}, {"n": 35, "t": "Business Intelligence Frameworks for IoT Ecosystems", "a": 2020, "doi": null, "id": "W7217142263", "p": "componente", "i": "nao", "r": "visualização como camada de uma arquitetura de BI"}, {"n": 36, "t": "STEM College Readiness and Cross-Cultural AI Support for International Students: A Systematic Review of Non-Developing Country Assessment Systems", "a": 2025, "doi": null, "id": "W7113404040", "p": "mencao_ruido", "i": "nao", "r": "heatmaps como método de síntese de uma revisão"}, {"n": 37, "t": "The journal of knowledge engineering special issue on WorldCist'17—fifth world conference on information systems and technologies", "a": 2019, "doi": "https://doi.org/10.1111/exsy.12414", "id": "W2946259229", "p": "mencao_ruido", "i": "nao", "r": "editorial; o termo vem de outro artigo"}, {"n": 38, "t": "A systematic review of the ambidexterity strategy in the development of the digital Economy", "a": 2025, "doi": "https://doi.org/10.22034/jvcbm.2024.448050.1341", "id": "W7163009211", "p": "mencao_ruido", "i": "nao", "r": "VOSviewer como método da revisão"}], "serie": [{"a": 2011, "c": 0, "cv": 0, "r": 499, "rv": 10}, {"a": 2012, "c": 0, "cv": 0, "r": 475, "rv": 17}, {"a": 2013, "c": 2, "cv": 0, "r": 509, "rv": 9}, {"a": 2014, "c": 2, "cv": 0, "r": 547, "rv": 7}, {"a": 2015, "c": 0, "cv": 0, "r": 527, "rv": 12}, {"a": 2016, "c": 0, "cv": 0, "r": 565, "rv": 12}, {"a": 2017, "c": 2, "cv": 0, "r": 587, "rv": 10}, {"a": 2018, "c": 6, "cv": 0, "r": 646, "rv": 17}, {"a": 2019, "c": 31, "cv": 2, "r": 743, "rv": 14}, {"a": 2020, "c": 27, "cv": 1, "r": 680, "rv": 10}, {"a": 2021, "c": 52, "cv": 1, "r": 718, "rv": 16}, {"a": 2022, "c": 89, "cv": 4, "r": 641, "rv": 14}, {"a": 2023, "c": 128, "cv": 1, "r": 762, "rv": 20}, {"a": 2024, "c": 303, "cv": 10, "r": 879, "rv": 20}, {"a": 2025, "c": 888, "cv": 19, "r": 1343, "rv": 57}]};
+const C = { s1:"#257de0", s2:"#f47230", neutro:"#b4b4b4", tinta:"#191919", tinta2:"#666666", grade:"#e6e6e6" };
+const pct = (k,n) => n ? 100*k/n : null;
+const fmt = v => v.toFixed(1).replace(".",",") + "%";
+const dica = d3.select("#dica");
+function mostra(ev, html){ dica.html(html).style("opacity",1); const x=Math.min(window.innerWidth-350,(ev.clientX||0)+14), y=(ev.clientY||0)+16; dica.style("left",Math.max(8,x)+"px").style("top",y+"px"); }
+function esconde(){ dica.style("opacity",0); }
+function mostraEm(el, html){ const r=el.getBoundingClientRect(); mostra({clientX:r.right, clientY:r.top}, html); }
+
+/* ---------- Painel A ---------- */
+(function(){
+  const W=920,H=250,m={t:14,r:150,b:28,l:40};
+  const svg=d3.select("#A").attr("viewBox",`0 0 ${W} ${H}`);
+  const s=DADOS.serie;
+  const x=d3.scaleLinear().domain([2011,2025]).range([m.l,W-m.r]);
+  const y=d3.scaleLinear().domain([0,7]).range([H-m.b,m.t]);
+  svg.append("g").selectAll("line").data([0,2,4,6]).join("line").attr("x1",m.l).attr("x2",W-m.r).attr("y1",d=>y(d)).attr("y2",d=>y(d)).attr("stroke",d=>d===0?"#bdbdbd":C.grade);
+  svg.append("g").selectAll("text").data([0,2,4,6]).join("text").attr("x",m.l-8).attr("y",d=>y(d)+4).attr("text-anchor","end").text(d=>d+"%");
+  svg.append("g").selectAll("text").data(s.filter(d=>d.a%2===1)).join("text").attr("x",d=>x(d.a)).attr("y",H-8).attr("text-anchor","middle").text(d=>d.a);
+  const ref=s.map(d=>({a:d.a,v:pct(d.rv,d.r),k:d.rv,n:d.r}));
+  const cor=s.filter(d=>d.a>=2019).map(d=>({a:d.a,v:pct(d.cv,d.c),k:d.cv,n:d.c}));
+  const linha=d3.line().x(d=>x(d.a)).y(d=>y(d.v));
+  svg.append("path").attr("d",linha(ref)).attr("fill","none").attr("stroke",C.s2).attr("stroke-width",2);
+  svg.append("path").attr("d",linha(cor)).attr("fill","none").attr("stroke",C.s1).attr("stroke-width",2);
+  function pontos(dados,cor_,nome){
+    svg.append("g").selectAll("g").data(dados).join("g").attr("class","ponto").attr("tabindex",0)
+      .attr("aria-label",d=>`${nome}, ${d.a}: ${fmt(d.v)} (${d.k} em ${d.n})`)
+      .each(function(d){
+        const g=d3.select(this), aberto=(nome==="Corpus"&&d.n<100);
+        g.append("circle").attr("cx",x(d.a)).attr("cy",y(d.v)).attr("r",11).attr("fill","transparent").attr("stroke","none");
+        g.append("circle").attr("cx",x(d.a)).attr("cy",y(d.v)).attr("r",4.5).attr("fill",aberto?"#fff":cor_).attr("stroke",aberto?cor_:"#fff").attr("stroke-width",2);
+        const h=`<b>${nome}, ${d.a}</b>${fmt(d.v)} <span>(${d.k} em ${d.n.toLocaleString("pt-PT")} trabalhos)</span>`;
+        g.on("mousemove",ev=>mostra(ev,h)).on("mouseleave",esconde).on("focus",function(){mostraEm(this,h)}).on("blur",esconde);
+      });
+  }
+  pontos(ref,C.s2,"Referência"); pontos(cor,C.s1,"Corpus");
+  const uc=cor[cor.length-1], ur=ref[ref.length-1];
+  svg.append("text").attr("class","forte").attr("x",x(2025)+12).attr("y",y(ur.v)+4).text("Referência "+fmt(ur.v));
+  svg.append("text").attr("x",x(2025)+12).attr("y",y(ur.v)+19).text("57 em 1 343");
+  svg.append("text").attr("class","forte").attr("x",x(2025)+12).attr("y",y(uc.v)+6).text("Corpus "+fmt(uc.v));
+  svg.append("text").attr("x",x(2025)+12).attr("y",y(uc.v)+21).text("19 em 888");
+  svg.append("text").attr("x",x(2019)-12).attr("y",y(6.5)+4).attr("text-anchor","end").text("2019: 2 em 31");
+})();
+
+/* ---------- Painel B ---------- */
+(function(){
+  const papeis=[["contributo","Contributo","a visualização é o que o trabalho propõe"],["componente","Componente","parte de uma ferramenta, de um método ou dos resultados"],["mencao_ruido","Menção ou ruído","de passagem, ou a palavra tem outro sentido"],["sem_resumo","Sem resumo","não classificável pelo OpenAlex"]];
+  const anos=[2019,2020,2021,2022,2023,2024,2025], porLinha=5, passo=18, R=7;
+  const W=920, m={t:8,r:14,b:26,l:206};
+  const ordemI={org:0,macro:1,nao:2};
+  const grupos=papeis.map(([k,nome,desc])=>{
+    const rs=DADOS.recs.filter(r=>r.p===k).sort((a,b)=>a.a-b.a||ordemI[a.i]-ordemI[b.i]||a.n-b.n);
+    const maxAno=d3.max(anos,a=>rs.filter(r=>r.a===a).length)||1;
+    return {k,nome,desc,rs,linhas:Math.ceil(maxAno/porLinha)};
+  });
+  let yy=m.t; grupos.forEach(g=>{ g.y0=yy; g.h=Math.max(62,g.linhas*passo+26); yy+=g.h; });
+  const H=yy+m.b;
+  const svg=d3.select("#B").attr("viewBox",`0 0 ${W} ${H}`);
+  const x=d3.scaleBand().domain(anos).range([m.l,W-m.r]);
+  svg.append("g").selectAll("line").data(anos.slice(1)).join("line").attr("x1",a=>x(a)).attr("x2",a=>x(a)).attr("y1",m.t).attr("y2",H-m.b).attr("stroke",C.grade);
+  svg.append("g").selectAll("text").data(anos).join("text").attr("x",a=>x(a)+x.bandwidth()/2).attr("y",H-7).attr("text-anchor","middle").text(a=>a);
+  const cor=i=>i==="org"?C.s1:i==="macro"?C.s2:C.neutro;
+  const nomeI={org:"Instrumento de avaliação de IA numa organização",macro:"Índice de prontidão de países ou estados",nao:"Outro tema"};
+  grupos.forEach(g=>{
+    svg.append("line").attr("x1",0).attr("x2",W-m.r).attr("y1",g.y0+g.h).attr("y2",g.y0+g.h).attr("stroke","#cfcfcf");
+    svg.append("text").attr("class","forte").attr("x",0).attr("y",g.y0+20).attr("font-size",13).text(`${g.nome}  ${g.rs.length}`);
+    const pal=g.desc.split(" "); let l1=[],l2=[]; pal.forEach(p=>{ ((l1.join(" ")+" "+p).length<=32&&!l2.length?l1:l2).push(p); });
+    svg.append("text").attr("x",0).attr("y",g.y0+35).attr("font-size",11).text(l1.join(" "));
+    if(l2.length) svg.append("text").attr("x",0).attr("y",g.y0+48).attr("font-size",11).text(l2.join(" "));
+    anos.forEach(a=>{
+      const rs=g.rs.filter(r=>r.a===a);
+      rs.forEach((r,j)=>{
+        const col=j%porLinha, lin=Math.floor(j/porLinha);
+        const cx=x(a)+12+col*passo, cy=g.y0+g.h-14-lin*passo;
+        const gg=svg.append("g").attr("class","ponto").attr("tabindex",0).attr("aria-label",`${r.a}. ${r.t}. ${g.nome}: ${r.r}. ${nomeI[r.i]}.`);
+        gg.append("circle").attr("cx",cx).attr("cy",cy).attr("r",9).attr("fill","transparent");
+        gg.append("circle").attr("cx",cx).attr("cy",cy).attr("r",R).attr("fill",cor(r.i)).attr("stroke","#fff").attr("stroke-width",2);
+        const h=`<b>${r.t.length>120?r.t.slice(0,118)+"…":r.t}</b>${r.a} · ${g.nome}: ${r.r}<br><span>${nomeI[r.i]}</span>`;
+        gg.on("mousemove",ev=>mostra(ev,h)).on("mouseleave",esconde).on("focus",function(){mostraEm(this,h)}).on("blur",esconde)
+          .on("click",()=>{ window.open(r.doi||("https://openalex.org/"+r.id),"_blank","noopener"); })
+          .on("keydown",ev=>{ if(ev.key==="Enter") window.open(r.doi||("https://openalex.org/"+r.id),"_blank","noopener"); });
+      });
+    });
+  });
+})();
+
+/* ---------- Tabelas ---------- */
+(function(){
+  const nomeP={contributo:"Contributo",componente:"Componente",mencao_ruido:"Menção ou ruído",sem_resumo:"Sem resumo"};
+  const nomeI={org:"Instrumento de IA (organização)",macro:"Índice de países ou estados",nao:"Outro tema"};
+  let h="<table><caption style='text-align:left;font-weight:600;padding:8px 0 4px'>A. Contagens por ano</caption><thead><tr><th>Ano</th><th class='n'>Corpus</th><th class='n'>com termo visual</th><th class='n'>%</th><th class='n'>Referência</th><th class='n'>com termo visual</th><th class='n'>%</th></tr></thead><tbody>";
+  DADOS.serie.forEach(d=>{ h+=`<tr><td>${d.a}</td><td class='n'>${d.c}</td><td class='n'>${d.cv}</td><td class='n'>${d.c?fmt(pct(d.cv,d.c)):"-"}</td><td class='n'>${d.r}</td><td class='n'>${d.rv}</td><td class='n'>${fmt(pct(d.rv,d.r))}</td></tr>`; });
+  h+="<tr><td><b>Total</b></td><td class='n'>1530</td><td class='n'>38</td><td class='n'>2,5%</td><td class='n'>10121</td><td class='n'>245</td><td class='n'>2,4%</td></tr></tbody></table>";
+  h+="<table><caption style='text-align:left;font-weight:600;padding:14px 0 4px'>B. Os 38 trabalhos e a razão da classificação</caption><thead><tr><th>Ano</th><th>Título</th><th>Papel</th><th>Razão</th><th>Tema</th></tr></thead><tbody>";
+  DADOS.recs.slice().sort((a,b)=>a.a-b.a||a.n-b.n).forEach(r=>{ const u=r.doi||("https://openalex.org/"+r.id); h+=`<tr><td>${r.a}</td><td><a href="${u}" target="_blank" rel="noopener">${r.t}</a></td><td>${nomeP[r.p]}</td><td>${r.r}</td><td>${nomeI[r.i]}</td></tr>`; });
+  h+="</tbody></table>";
+  const cx=document.getElementById("tabelas"); cx.innerHTML=h;
+  const b=document.getElementById("ver");
+  b.addEventListener("click",()=>{ const ab=cx.hidden; cx.hidden=!ab; b.setAttribute("aria-expanded",String(ab)); b.textContent=ab?"Esconder tabelas":"Ver tabelas"; });
+})();
+</script>
+</body>
+</html>
